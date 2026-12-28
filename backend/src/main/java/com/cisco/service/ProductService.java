@@ -1,17 +1,18 @@
 package com.cisco.service;
 
-import com.cisco.model.Product;
+import com.cisco.dto.ProductRequest;
+import com.cisco.dto.ProductResponse;
 
 import java.util.List;
 
 public interface ProductService {
-    Product save(Product product);
+    ProductResponse save(ProductRequest request);
 
-    Product updateById(Long id, Product product);
+    ProductResponse updateById(Long id, ProductRequest request);
 
-    List<Product> findAll();
+    List<ProductResponse> findAll();
 
-    Product findById(Long id);
+    ProductResponse findById(Long id);
 
     void deleteById(Long id);
 }

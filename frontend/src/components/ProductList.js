@@ -1,54 +1,42 @@
-import React, {useContext, useEffect} from 'react';
+import { NavLink } from "react-router-dom";
+import Breadcrumbs from "./Breadcrumbs";
+import { ErrorAlert, LoadingMessage } from "./Feedback";
 import ProductTableRow from "./ProductTableRow";
-import { ProductContext } from "../context/ProductContext";
-import { getProducts } from "../services/ApiService"
-import {NavLink} from "react-router-dom";
+import { useProducts } from "../hooks/useProducts";
 
 export default function ProductList() {
+  const { products, isLoading, error, reload, removeProduct } = useProducts();
 
-  const { products, updateProducts } = useContext(ProductContext);
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const products = await getProducts();
-        updateProducts(products);
-      } catch (error) {
-        console.error('Error fetching products:', error);
-      }
-    }
-
-    fetchData();
-  }, []);
-
-  return(
+  return (
     <div>
-      <nav aria-label="breadcrumb">
-        <ol className="breadcrumb">
-          <li className="breadcrumb-item">
-            <NavLink to="/">Products</NavLink>
-          </li>
-        </ol>
-      </nav>
-      <table className="table table-striped">
-        <thead>
-        <tr>
-          <th scope="col"></th>
-          <th scope="col">Title</th>
-          <th scope="col">Price</th>
-          <th scope="col">Quantity</th>
-          <th scope="col">Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        {products.map(product => <ProductTableRow key={product.id} {...product} />)}
-        </tbody>
-      </table>
+      <Breadcrumbs items={[{ label: "Products" }]} />
+      {isLoading && <LoadingMessage>Loading products...</LoadingMessage>}
+      {!isLoading && error && <ErrorAlert message={error} onRetry={reload} />}
+      {!isLoading && !error && (
+        products.length === 0 ? (
+          <p>No products found.</p>
+        ) : (
+          <table className="table table-striped">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">Title</th>
+                <th scope="col">Price</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((product) => (
+                <ProductTableRow key={product.id} {...product} onDeleted={removeProduct} />
+              ))}
+            </tbody>
+          </table>
+        )
+      )}
       <div>
         <NavLink className="btn btn-primary" to="/new">Add Product</NavLink>
       </div>
     </div>
-
   );
-
 }
