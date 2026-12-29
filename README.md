@@ -20,15 +20,17 @@
 
 ## Local configuration
 
-The backend reads the following environment variables (defaults in parentheses):
+The backend requires these environment variables:
 
-- `SPRING_DATASOURCE_URL` (`jdbc:postgresql://localhost:5432/product`)
-- `SPRING_DATASOURCE_USERNAME` (`postgres`)
-- `SPRING_DATASOURCE_PASSWORD` (empty)
-- `APP_CORS_ALLOWED_ORIGIN` (`http://localhost:3000`)
+- `SPRING_DATASOURCE_URL`
+- `SPRING_DATASOURCE_USERNAME`
+- `SPRING_DATASOURCE_PASSWORD`
 
+`APP_CORS_ALLOWED_ORIGIN` is optional and defaults to `http://localhost:3000`.
 The frontend reads `REACT_APP_API_BASE_URL` from `frontend/.env`.
-`docker compose up --build` starts PostgreSQL, the Spring Boot API and the React interface with matching settings.
+
+For Docker Compose, copy `.env.example` to `.env`, replace the example password and run `docker compose up --build`.
+The root `.env` is ignored by Git. The compose file does not contain default credentials.
 
 ## Tests
 

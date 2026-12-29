@@ -20,6 +20,10 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 test('shows a loading state and then the product list', async () => {
   getProducts.mockResolvedValue([
     { id: 1, title: 'Amazon Kindle', price: 450, quantity: 50 },
@@ -35,6 +39,7 @@ test('shows a loading state and then the product list', async () => {
 });
 
 test('removes a product only after the API confirms deletion', async () => {
+  const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
   getProducts.mockResolvedValue([
     { id: 1, title: 'Amazon Kindle', price: 450, quantity: 50 },
   ]);
@@ -44,9 +49,25 @@ test('removes a product only after the API confirms deletion', async () => {
   await screen.findByText('Amazon Kindle');
   fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
+  expect(confirmSpy).toHaveBeenCalledWith('Delete "Amazon Kindle"?');
   expect(deleteProductById).toHaveBeenCalledWith(1);
   await waitFor(() => expect(screen.queryByText('Amazon Kindle')).not.toBeInTheDocument());
   expect(screen.getByText('No products found.')).toBeInTheDocument();
+});
+
+test('keeps the product when deletion confirmation is cancelled', async () => {
+  const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+  getProducts.mockResolvedValue([
+    { id: 1, title: 'Amazon Kindle', price: 450, quantity: 50 },
+  ]);
+
+  renderList();
+  await screen.findByText('Amazon Kindle');
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+  expect(confirmSpy).toHaveBeenCalledWith('Delete "Amazon Kindle"?');
+  expect(deleteProductById).not.toHaveBeenCalled();
+  expect(screen.getByText('Amazon Kindle')).toBeInTheDocument();
 });
 
 test('shows an API error and allows retrying the request', async () => {

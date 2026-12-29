@@ -23,7 +23,12 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 test('loads the product from the API and deletes it', async () => {
+  const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
   getProductById.mockResolvedValue({ id: 7, title: 'Monitor 4K', price: 320, quantity: 8 });
   deleteProductById.mockResolvedValue({});
 
@@ -34,8 +39,22 @@ test('loads the product from the API and deletes it', async () => {
   expect(getProductById).toHaveBeenCalledWith('7');
   fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
+  expect(confirmSpy).toHaveBeenCalledWith('Delete "Monitor 4K"?');
   expect(deleteProductById).toHaveBeenCalledWith('7');
   expect(await screen.findByText('Inventory list')).toBeInTheDocument();
+});
+
+test('keeps the product when deletion confirmation is cancelled', async () => {
+  const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+  getProductById.mockResolvedValue({ id: 7, title: 'Monitor 4K', price: 320, quantity: 8 });
+
+  renderDetail();
+  await screen.findByText('Monitor 4K');
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+  expect(confirmSpy).toHaveBeenCalledWith('Delete "Monitor 4K"?');
+  expect(deleteProductById).not.toHaveBeenCalled();
+  expect(screen.getByText('Monitor 4K')).toBeInTheDocument();
 });
 
 test('shows the backend message when the product does not exist', async () => {

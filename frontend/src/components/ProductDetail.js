@@ -14,6 +14,9 @@ export default function ProductDetail() {
   const [deleteError, setDeleteError] = useState("");
 
   async function deleteProduct() {
+    if (!window.confirm(`Delete "${product.title}"?`)) {
+      return;
+    }
     setIsDeleting(true);
     setDeleteError("");
     try {

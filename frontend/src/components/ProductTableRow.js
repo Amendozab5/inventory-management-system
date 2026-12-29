@@ -8,6 +8,9 @@ export default function ProductTableRow({ id, title, price, quantity, onDeleted 
   const [error, setError] = useState("");
 
   async function deleteProduct() {
+    if (!window.confirm(`Delete "${title}"?`)) {
+      return;
+    }
     setIsDeleting(true);
     setError("");
     try {
