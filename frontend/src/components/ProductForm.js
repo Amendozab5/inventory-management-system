@@ -37,7 +37,7 @@ export default function ProductForm({ initialValues = EMPTY_PRODUCT, submitLabel
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
       {validationError && <div className="alert alert-danger mt-3" role="alert">{validationError}</div>}
       <div className="mb-3 mt-5">
         <label htmlFor="title" className="form-label">Title</label>

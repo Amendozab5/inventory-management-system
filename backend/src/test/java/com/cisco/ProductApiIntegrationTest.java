@@ -149,7 +149,7 @@ class ProductApiIntegrationTest {
     void rejectsMalformedRequestBody() throws Exception {
         mockMvc.perform(post("/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{price: \"no es un número\"}"))
+                        .content("{\"price\": \"no es un número\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Request body is missing or malformed."));
     }
@@ -165,6 +165,16 @@ class ProductApiIntegrationTest {
         assertEquals(2, products.size());
         assertEquals(List.of("Amazon Kindle", "Apple iPad"),
                 products.stream().map(Product::getTitle).toList());
+    }
+
+    @Test
+    void prueba_decimales() throws Exception {
+        mockMvc.perform(post("/api/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("title", "Mouse", "price", 10.0, "quantity", 2.7))))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(0, repository.count());
     }
 
     private String json(Object value) throws Exception {
