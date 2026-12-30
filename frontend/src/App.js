@@ -21,6 +21,7 @@ function App() {
             <Route path=":id" element={<ProductDetail />} />
             <Route path=":id/edit" element={<UpdateProductForm />} />
           </Route>
+          <Route path="*" element={<p>Page not found.</p>} />   {/* muestra page not found en rutas que no existen */}
         </Routes>
       </div>
     </Router>

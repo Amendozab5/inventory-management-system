@@ -5,7 +5,7 @@ export default function NavBar() {
     <nav className="navbar navbar-expand-lg bg-body-tertiary mt-3">
       <div className="container-fluid">
         <NavLink className="navbar-brand" to="/">Inventory Management System</NavLink>
-        <div className="collapse navbar-collapse" id="navbarSupportedContent">
+        <div id="navbarSupportedContent">
           <ul className="navbar-nav me-auto mb-2 mb-lg-0">
             <li className="nav-item">
               <NavLink className={({ isActive }) => `nav-link${isActive ? " active" : ""}`} to="/" end>List</NavLink>
