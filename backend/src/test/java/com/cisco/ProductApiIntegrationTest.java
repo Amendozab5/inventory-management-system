@@ -149,7 +149,7 @@ class ProductApiIntegrationTest {
     void rejectsMalformedRequestBody() throws Exception {
         mockMvc.perform(post("/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"price\": \"no es un número\"}"))
+                        .content("{price: \"no es un número\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Request body is missing or malformed."));
     }
